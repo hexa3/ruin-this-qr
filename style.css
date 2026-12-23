@@ -1,0 +1,117 @@
+/* css */
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #e3e9e5;
+  color: #14201b;
+  font: 400 18px/1.6 "Schibsted Grotesk", system-ui, sans-serif;
+}
+
+h1, h2 { font-weight: 900; line-height: 1.05; letter-spacing: -0.02em; margin: 0; }
+h1 { font-size: clamp(2.8rem, 6.5vw, 5rem) !important; }
+h2 { font-size: clamp(1.6rem, 4vw, 2.1rem); margin-bottom: 0.6em; }
+p { margin: 0 0 1em; }
+a { color: #2438d6; }
+canvas { display: block; }
+
+.top {
+  background: #2438d6 !important;
+ color: #fff;
+padding: 56px max(24px, calc((100vw - 1060px) / 2));
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 480px);
+  gap: 56px;
+  align-items: center;
+}
+.top h1 { margin-bottom: 0.4em; }
+.top p { max-width: 25em; }
+
+main { padding: 0 24px 60px; }
+section, footer { max-width: 660px; margin: 72px auto 0; }
+footer { font-size: 0.88rem; color: #51605a; }
+
+.figure { background: #fff !important; padding: 24px; margin: 24px 0; }
+.split { display: grid; grid-template-columns: 280px 1fr; gap: 28px; align-items: start; }
+.split canvas { width: 100%; image-rendering: pixelated; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 8px; }
+.pair canvas { width: 100%; image-rendering: pixelated; }
+
+.note { min-height: 5em; margin: 16px 0 !important; }
+.verdict { margin: 8px 0 !important; font-weight: 600; min-height: 3.2em; }
+.ok { color: #0b6b3f; }
+.broken { color: #c93413; }
+
+.pad { background: #fff; color: #14201b; }
+.pad canvas { width: 100%; touch-action: none; cursor: crosshair; }
+.pad-below { padding: 4px 20px 18px !important; }
+.pad .says { font-weight: 600; margin: 0 0 8px; min-height: 3.2em; }
+.meters { display: flex; gap: 8px; margin-bottom: 14px; }
+.meter { flex: 1; height: 8px !important; background: #dfe5e1; }
+.meter div { height: 100%; width: 0; background: #0b6b3f; }
+.meter.over div { background: #c93413; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.tools label { font-size: 0.95rem !important; cursor: pointer; }
+#own .pad { max-width: 460px; margin: 16px auto; }
+
+button {
+  font: inherit;
+  font-weight: 600;
+    font-size: 0.95rem;
+  color: #14201b;
+  background: #e9eeeb;
+    border: 0;
+ padding: 8px 14px;
+  min-height: 42px;
+cursor: pointer;
+}
+button:hover { background: #d8e0db; }
+button[aria-pressed="true"] { background: #14201b; color: #fff; }
+:focus-visible { outline: 3px solid #2438d6; outline-offset: 2px; }
+.top :focus-visible { outline-color: #ffb300; }
+
+.choices, .letters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.letters button { padding: 4px 0; min-width: 34px !important; min-height: 38px; white-space: pre; }
+
+.field { display: block; font-weight: 600; font-size: 0.95rem; margin-bottom: 14px; }
+.field input { display: block; width: 100%; margin-top: 4px; }
+input[type="text"] {
+    font: inherit;
+  font-weight: 400;
+  font-size: 1.05rem;
+  padding: 9px 10px;
+border: 2px solid #14201b;
+  border-radius: 0;
+  background: #fff;
+}
+input[type="range"], input[type="checkbox"] { accent-color: #2438d6; }
+input[type="range"] { height: 30px; }
+
+.key { list-style: none; margin: 0; padding: 0; font-size: 0.9rem; color: #51605a !important; }
+
+#line svg { display: block; width: 100%; overflow: visible; touch-action: pan-y; }
+#line .dot { cursor: ns-resize; touch-action: none; }
+#line .note { min-height: 3.4em; }
+
+@media (max-width: 800px) {
+  body { font-size: 17px; }
+  .top { grid-template-columns: 1fr; gap: 28px; padding: 36px 20px; }
+  .top .pad { max-width: 480px; }
+  main { padding: 0 20px 48px; }
+  section, footer { margin-top: 56px; }
+  .figure { padding: 18px; }
+}
+@media (max-width: 620px) {
+  .split { grid-template-columns: 1fr; }
+  .split canvas { max-width: 300px; margin: 0 auto; }
+  .pair { gap: 14px; }
+  .verdict { font-size: 0.92rem; }
+  .note { min-height: 0; }
+}
+
+/* idk if this is used */
+.big-red-box {
+  background: red;
+  width: 300px;
+}
+.button2 { color: green !important; }

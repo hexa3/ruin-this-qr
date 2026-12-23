@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ruin this QR code</title>
+  <meta name="description" content="Scribble on a working QR code until it stops reading, and find out how it was fixing itself the whole time.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="top-words">
+    <h1>Ruin this QR code</h1>
+    <p>so i made a page about qr codes. this is basically a real one, so you can scan it with your phone. but here, you can draw all over it, and the page tries to read it again every time you let go of the marker.</p>
+    <p>it takes a lot more than you think to ruin it :)</p>
+  </div>
+  <div class="pad" id="hero"></div>
+</header>
+
+<!-- <marquee>welcome to my website</marquee> -->
+<main>
+  <section>
+    <h2>so how is it still working?</h2>
+    <p>so, imagine you spill something on a qr code and some of the squares are gone. you'd think its ruined, but then your phone scans it like really nothing happened. that is because when the code gets made, some extra bytes get made from your message, and they get saved next to it. so if some of it gets covered, your phone can use the rest to find out what was there.</p>
+    <p>but that only works for some of the squares. if you drew on one of the three big corner ones, it probably died right away. so first, this is what all the squares are for.</p>
+  </section>
+
+  <section>
+      <h2>what each part does</h2>
+    <p>pick a part, or just tap on the code.</p>
+    <div class="figure split" id="parts">
+      <canvas aria-label="A QR code with one part highlighted"></canvas>
+      <div>
+      <div class="choices" role="group" aria-label="Parts of the code"></div>
+        <p class="note" aria-live="polite"></p>
+  </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>where your message goes</h2>
+<p>so every letter is basically a number, and every number is 8 squares. dark is 1 and light is 0. the squares start at the bottom right corner, and then they go up and down the code like a snake (idk if thats the correct way to say it), two columns at a time.</p>
+        <p>type something and then drag the slider to fill it in. you can also tap a letter to see its 8 squares.</p>
+    <div class="figure split" id="fill">
+      <canvas aria-label="A small QR code being filled in one square at a time"></canvas>
+      <div>
+        <label class="field">Your message <input type="text" maxlength="14" value="hi mum" autocomplete="off" spellcheck="false"></label>
+        <div class="letters" role="group" aria-label="Letters in the message"></div>
+        <label class="field">Squares filled in <input type="range" min="0" max="208" value="208"></label>
+        <p class="note" aria-live="polite"></p>
+        <ul class="key">
+          <li><i style="display: inline-block; width: 12px; height: 12px; margin-right: 8px; background:#8a958f"></i>what type of data it is, and how long</li>
+          <li><i style="display: inline-block; width: 12px; height: 12px; margin-right: 8px; background:#2438d6"></i>your message</li>
+          <li><i style="display: inline-block; width: 12px; height: 12px; margin-right: 8px; background:#c3cbc6"></i>filler, because there was space left</li>
+          <li><i style="display: inline-block; width: 12px; height: 12px; margin-right: 8px; background:#e0401c"></i>the extra bytes</li>
+        </ul>
+  </div>
+    </div>
+    <p>when your message is short like this, most of the code isnt even your message. its just the extra bytes and the filler.</p>
+  </section>
+
+  <section>
+    <h2>how the extra bytes fix it</h2>
+    <p>so, imagine i want to send you two numbers. i make a line that starts at the first number and ends at the second one, and then i send you 6 points from that line. you only need 2 points to make a line, so the other 4 are just extra.</p>
+    <p>now drag some of the points to the wrong place. the page doesnt know which ones you moved. all it can do, is look for a line that goes through at least 4 of them.</p>
+    <div class="figure" id="line">
+      <svg viewBox="0 0 600 300" role="group" aria-label="Six points you can drag up and down"></svg>
+      <p class="note" aria-live="polite"></p>
+      <button type="button" onclick="resetDots()">Put them back</button>
+    </div>
+    <p>you can move any 2 points and it still finds my numbers. but when you move a 3rd one, it has no idea anymore. so <strong>4 extra points can fix 2 mistakes</strong>, and its always half like that.</p>
+    <p>qr codes do the same thing but with bytes, and the line is a lot more curvy. its called Reed-Solomon and its from 1960. cds use it too, for when they get scratches.</p>
+  </section>
+
+  <section>
+        <h2>one big stain or lots of small dots?</h2>
+    <p>so both of these have the same message and the same number of wrong squares. on the left they are all in one place, and on the right they are all over it. drag the slider and see which one dies first.</p>
+<div class="figure" id="stain">
+      <div class="pair">
+        <div><canvas aria-label="QR code with one stain"></canvas><p class="verdict"></p></div>
+        <div><canvas aria-label="QR code with scattered dots"></canvas><p class="verdict"></p></div>
+    </div>
+      <label class="field"><span>Wrong squares: <output>0</output></span> <input type="range" min="0" max="200" value="0"></label>
+      <div class="choices" role="group" aria-label="How much extra data"></div>
+      <button type="button" onclick="newStain()">Damage different squares</button>
+    </div>
+    <p>the dots kill it wayyy faster. that is because a byte is 8 squares, and if just one of them is wrong, the whole byte is wrong. but if all 8 are wrong, its still only one wrong byte. so the stain keeps hitting bytes that were already ruined, but 30 dots can ruin almost 30 different ones.</p>
+    <p>so what are L, M, Q and H? they are just how much of the code you can ruin before it dies. L is abt 7% of the bytes, M is 15%, Q is 25% and H is 30%. you'd think everyone should just pick H, but then the code needs more squares to fit all of the extra stuff. so with a long message they get tiny, and then your phone cant really see them.</p>
+  </section>
+
+  <section>
+    <h2>why it looks all messy</h2>
+<p>the message in this one is just the letter a, 60 times. when there's no mask, you can kind of see the same thing over and over again, and that is hard for a camera to read. so before the code is done, some of the squares get flipped (dark ones turn light and light ones turn dark). the pattern that picks which ones to flip is called a mask.</p>
+    <div class="figure split" id="mask">
+      <canvas aria-label="A QR code with the chosen mask"></canvas>
+      <div>
+        <div class="choices" role="group" aria-label="Masks"></div>
+        <p class="note" aria-live="polite"></p>
+      </div>
+    </div>
+<p>you can choose from 8 masks, but you dont really have to, because whatever app you use to make the code does it for you. it tries all 8, checks which one looks the least weird, and uses that. it also writes the mask number next to the corners, so your phone can flip the squares back before it reads them.</p>
+  </section>
+
+  <section>
+    <h2>make one and draw on it</h2>
+    <p>you know those qr codes with a logo in the middle? you'd think its a special type of qr code, but its really just a normal one with a picture on top of it. the squares under the logo are gone, and the extra bytes fix them.</p>
+    <p>now you can do the same thing here. type a link or whatever you want, pick H so you have more space, and draw something on it without killing it.</p>
+    <div class="figure" id="own">
+      <label class="field">Link or message <input type="text" maxlength="58" value="i drew on this and it still works" autocomplete="off" spellcheck="false"></label>
+      <div class="choices" role="group" aria-label="How much extra data"></div>
+    <div class="pad"></div>
+      <button type="button" class="save" onclick="savePicture()">Save as a picture</button>
+    </div>
+      <p>if you want to print yours, try it with your phone first. it could work here and still not work on a phone, because here its always flat and there are no shadows, no blurry camera, etc.</p>
+  </section>
+
+  <footer>
+        <p>a company in japan called Denso Wave made qr codes in 1994, because they had a lot of car parts to keep track of. if you want to read all of the rules, look up ISO/IEC 18004 (its long). the math for fixing mistakes is older than that, its by Reed and Solomon from 1960, and their paper is called "Polynomial Codes over Certain Finite Fields".</p>
+    <p>everything here happens in your browser, so nothing you type or draw gets sent anywhere.</p>
+    <p>if you have any questions please <a href="mailto:hello@sheheryar.xyz">email</a> me :)</p>
+  </footer>
+</main>
+
+<!-- <script src="script2.js"></script> -->
+<script src="script.js"></script>
+<!-- has to be at the bottom or it breaks -->
+</body>
+</html>
